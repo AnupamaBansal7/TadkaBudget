@@ -58,6 +58,7 @@ export function TapChip({
   return (
     <AnimatedPressable
       accessibilityRole="checkbox"
+      accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
       onPress={handlePress}
       onLongPress={onLongPress}

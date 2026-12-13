@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CuteButton, ProgressPill } from '@/components/ui';
@@ -66,25 +66,29 @@ export function OnboardingStepShell({
         <Text className="mt-1 text-sm leading-5 text-ink-muted">{subtitle}</Text>
       </View>
 
-      <ScrollView
-        className="flex-1"
-        contentContainerClassName="gap-4 px-5 pb-8"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        {children}
-      </ScrollView>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        className="flex-1">
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="gap-4 px-5 pb-8"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          {children}
+        </ScrollView>
 
-      <View className="border-t border-cream-border bg-cream px-5 py-3">
-        <CuteButton
-          label={nextLabel}
-          variant="primary"
-          size="lg"
-          fullWidth
-          disabled={nextDisabled}
-          onPress={onNext}
-          rightIcon={<ArrowRight size={18} color={Palette.white} />}
-        />
-      </View>
+        <View className="border-t border-cream-border bg-cream px-5 py-3">
+          <CuteButton
+            label={nextLabel}
+            variant="primary"
+            size="lg"
+            fullWidth
+            disabled={nextDisabled}
+            onPress={onNext}
+            rightIcon={<ArrowRight size={18} color={Palette.white} />}
+          />
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

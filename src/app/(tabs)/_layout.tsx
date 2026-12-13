@@ -29,6 +29,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Home',
+          tabBarAccessibilityLabel: 'Home tab',
           tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
         }}
       />
@@ -36,6 +37,7 @@ export default function TabsLayout() {
         name="meals"
         options={{
           title: 'Meals',
+          tabBarAccessibilityLabel: 'Meals tab',
           tabBarIcon: ({ color, size }) => <UtensilsCrossed size={size} color={color} />,
         }}
       />
@@ -43,6 +45,7 @@ export default function TabsLayout() {
         name="grocery"
         options={{
           title: 'Grocery',
+          tabBarAccessibilityLabel: 'Grocery tab',
           tabBarIcon: ({ color, size }) => <ShoppingBasket size={size} color={color} />,
         }}
       />
@@ -50,6 +53,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: 'Profile',
+          tabBarAccessibilityLabel: 'Profile tab',
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />

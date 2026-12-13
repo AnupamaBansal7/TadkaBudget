@@ -200,6 +200,7 @@ export default function MealsScreen() {
                     <View className="mt-3 flex-row items-center justify-between border-t border-cream-border pt-2.5">
                       <Pressable
                         accessibilityRole="button"
+                        accessibilityLabel={`Swap ${recipe.title}`}
                         onPress={(e) => {
                           e.stopPropagation();
                           swapMeal(selectedDay.dayIndex, slot);
@@ -212,6 +213,7 @@ export default function MealsScreen() {
                       {mode === 'family' && recipe.memberPortions.length > 0 && (
                         <Pressable
                           accessibilityRole="button"
+                          accessibilityLabel={`Toggle family portions for ${recipe.title}`}
                           onPress={(e) => {
                             e.stopPropagation();
                             toggleExpanded(recipe.id);

@@ -186,7 +186,8 @@ export default function ProfileScreen() {
       <BentoCard title="Legal & Account Controls">
         <View className="gap-2.5">
           <Pressable
-            accessibilityRole="button"
+            accessibilityRole="link"
+            accessibilityLabel="View Privacy Policy"
             onPress={() => router.push('/legal/privacy')}
             className="flex-row items-center justify-between rounded-2xl bg-cream-soft px-4 py-3">
             <View className="flex-row items-center gap-2.5">
@@ -197,7 +198,8 @@ export default function ProfileScreen() {
           </Pressable>
 
           <Pressable
-            accessibilityRole="button"
+            accessibilityRole="link"
+            accessibilityLabel="View Terms of Service"
             onPress={() => router.push('/legal/terms')}
             className="flex-row items-center justify-between rounded-2xl bg-cream-soft px-4 py-3">
             <View className="flex-row items-center gap-2.5">

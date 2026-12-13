@@ -131,6 +131,7 @@ export default function HomeScreen() {
             {freezesRemainingThisWeek > 0 && lastFreezeDate !== todayKey && (
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel="Use weekly streak freeze"
                 onPress={() => applyStreakFreeze(todayKey)}
                 className="self-start rounded-full bg-surface px-2.5 py-1">
                 <Text className="text-[11px] font-bold text-ink">Use Freeze</Text>
@@ -280,6 +281,7 @@ export default function HomeScreen() {
                 <View className="mt-3 flex-row gap-2 border-t border-cream-border pt-2.5">
                   <Pressable
                     accessibilityRole="button"
+                    accessibilityLabel={`Swap ${label} meal`}
                     onPress={() => swapMeal(todayPlan.dayIndex, slot)}
                     className="flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-cream-soft py-2">
                     <RefreshCw size={13} color={Palette.text} />
@@ -288,6 +290,9 @@ export default function HomeScreen() {
 
                   <Pressable
                     accessibilityRole="button"
+                    accessibilityLabel={
+                      isAteOutside ? `Undo ate outside for ${label}` : `Mark ${label} as ate outside`
+                    }
                     onPress={() => {
                       markAteOutside(todayPlan.dayIndex, slot);
                       markSlotHandled(todayKey, slot);
@@ -305,7 +310,19 @@ export default function HomeScreen() {
             );
           })}
         </View>
-      ) : null}
+      ) : (
+        <BentoCard
+          tone="sage"
+          title="Ready to cook?"
+          subtitle="Tap below to generate your budget-locked Indian meal plan.">
+          <CuteButton
+            label="Generate Meal Plan"
+            variant="primary"
+            fullWidth
+            onPress={() => void generatePlan()}
+          />
+        </BentoCard>
+      )}
     </ScreenContainer>
   );
 }

@@ -1,56 +1,100 @@
-# Welcome to your Expo app 👋
+# TadkaBudget (Rasoi)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A warm, pastel-kitchen Indian budget meal planner, pantry manager, and nutrition tracker built for Google Play Store with React Native, Expo, and TypeScript.
 
-## Get started
+## Features & Tech Stack
 
-1. Install dependencies
+- **Framework:** React Native + Expo SDK 58 (TypeScript) + Expo Router
+- **Styling:** NativeWind (Tailwind CSS) with a warm cream (`#FFFDF7`), sage green (`#7FB069`), turmeric (`#F4C430`), and terracotta (`#E07A5F`) Bento aesthetic
+- **State & Offline Storage:** Zustand + `AsyncStorage` (offline-first pantry, meal plan, streaks, and subscription state)
+- **Backend & AI:** Supabase PostgreSQL (RLS enabled) + Deno Edge Function (`generate-meal-plan`) calling Gemini with strict JSON `responseSchema` (plus deterministic offline Indian meal & grocery fallback)
+- **Monetization & Compliance:** RevenueCat (`react-native-purchases`) configured for a **3-day free trial → ₹99/month** India subscription, in-app Privacy Policy & Terms, Medical Disclaimer, and 2-step Account & Data Deletion
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## 1. Local Development Setup
 
 ```bash
-npm run reset-project
+# 1. Install dependencies
+npm install
+
+# 2. Create local env file from template (NEVER commit .env)
+cp .env.example .env
+
+# 3. Start Expo dev server
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+- When `EXPO_PUBLIC_SUPABASE_URL` or `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` are omitted (or running inside Expo Go), TadkaBudget safely falls back to its local deterministic Indian meal generator and mock subscription mode (toggleable in **Profile**).
 
-### Other setup steps
+### Quality Checks
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npx tsc --noEmit
+npm run lint
+npm test
+```
 
-## Learn more
+---
 
-To learn more about developing your project with Expo, look at the following resources:
+## 2. Supabase Schema & Gemini Edge Function Deployment
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. Link your Supabase project and push the database migration (enables Row Level Security on all 6 user tables):
 
-## Join the community
+```bash
+supabase login
+supabase link --project-ref <YOUR_PROJECT_REF>
+supabase db push
+```
 
-Join our community of developers creating universal apps.
+2. Set your server-side Gemini API key in Supabase secrets (never prefix with `EXPO_PUBLIC_`):
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+supabase secrets set GEMINI_API_KEY=<YOUR_GEMINI_API_KEY>
+```
+
+3. Deploy the Edge Function:
+
+```bash
+supabase functions deploy generate-meal-plan
+```
+
+4. Copy your project's URL and **anon** public key into `.env` as `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+
+---
+
+## 3. Google Play Console + RevenueCat Setup (₹99/month)
+
+1. **Google Play Console:**
+   - Create app `TadkaBudget` with package name `com.rasoi.tadkabudget`.
+   - Under **Monetize → Products → Subscriptions**, create a monthly subscription product (base plan `₹99/month` for India) with a **3-day free trial** offer.
+   - Connect a Google Cloud service account with Play Android Developer API access to RevenueCat.
+2. **RevenueCat Dashboard:**
+   - Add an Android app (`com.rasoi.tadkabudget`) and paste your Play service account credentials.
+   - Create an entitlement named `pro` and attach the monthly subscription package inside the `default` offering.
+   - Copy your RevenueCat Android public SDK key (`goog_...`) into `.env` / EAS environment variables as `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`.
+
+---
+
+## 4. Building for Android & Play Store (EAS Build)
+
+Install and log in to EAS CLI:
+
+```bash
+npm install -g eas-cli
+eas login
+```
+
+### Internal Testing APK (`preview` profile)
+
+```bash
+eas build --platform android --profile preview
+```
+
+### Play Store Release `.aab` (`production` profile)
+
+```bash
+eas build --platform android --profile production
+```
+
+Download the generated `.aab` from Expo EAS (or run `eas submit --platform android`) and upload it to Google Play Console → **Production** (or **Closed Testing**) alongside your Data Safety declaration and Privacy Policy link.

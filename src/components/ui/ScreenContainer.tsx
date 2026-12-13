@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export interface ScreenContainerProps {
@@ -22,16 +22,20 @@ export function ScreenContainer({
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} className={`flex-1 bg-cream ${className}`}>
-      {scroll ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerClassName={`gap-4 ${paddingClass}`}
-          keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
-      ) : (
-        <View className={`flex-1 ${paddingClass}`}>{children}</View>
-      )}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        className="flex-1">
+        {scroll ? (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerClassName={`gap-4 ${paddingClass}`}
+            keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+        ) : (
+          <View className={`flex-1 ${paddingClass}`}>{children}</View>
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
