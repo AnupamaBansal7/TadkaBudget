@@ -45,6 +45,10 @@ export default function RootLayout() {
           }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="recipe/[id]"
+            options={{ presentation: 'modal', headerShown: false }}
+          />
         </Stack>
       )}
     </GestureHandlerRootView>
