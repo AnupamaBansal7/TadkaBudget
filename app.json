@@ -12,8 +12,9 @@
       "bundleIdentifier": "com.tadkabudget.app"
     },
     "android": {
-      "package": "com.tadkabudget.app",
+      "package": "com.rasoi.tadkabudget",
       "versionCode": 1,
+      "permissions": [],
       "adaptiveIcon": {
         "backgroundColor": "#FFFDF7",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

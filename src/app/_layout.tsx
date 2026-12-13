@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Palette } from '@/constants/theme';
 import { useOnboardingStore } from '@/store/useOnboardingStore';
+import { useSubscriptionStore } from '@/store/useSubscriptionStore';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -17,10 +18,12 @@ export default function RootLayout() {
   const segments = useSegments();
   const hasHydrated = useOnboardingStore((s) => s.hasHydrated);
   const hasCompletedOnboarding = useOnboardingStore((s) => s.hasCompletedOnboarding);
+  const checkEntitlement = useSubscriptionStore((s) => s.checkEntitlement);
 
   useEffect(() => {
     if (!hasHydrated) return;
     void SplashScreen.hideAsync();
+    void checkEntitlement();
 
     const inOnboarding = segments[0] === 'onboarding';
     if (!hasCompletedOnboarding && !inOnboarding) {
@@ -28,7 +31,7 @@ export default function RootLayout() {
     } else if (hasCompletedOnboarding && inOnboarding) {
       router.replace('/(tabs)');
     }
-  }, [hasHydrated, hasCompletedOnboarding, segments, router]);
+  }, [hasHydrated, hasCompletedOnboarding, segments, router, checkEntitlement]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: Palette.background }}>
@@ -49,6 +52,12 @@ export default function RootLayout() {
             name="recipe/[id]"
             options={{ presentation: 'modal', headerShown: false }}
           />
+          <Stack.Screen
+            name="paywall"
+            options={{ presentation: 'modal', headerShown: false }}
+          />
+          <Stack.Screen name="legal/privacy" options={{ headerShown: false }} />
+          <Stack.Screen name="legal/terms" options={{ headerShown: false }} />
         </Stack>
       )}
     </GestureHandlerRootView>

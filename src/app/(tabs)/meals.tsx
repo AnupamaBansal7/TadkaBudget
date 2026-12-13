@@ -3,6 +3,8 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Crown,
+  Lock,
   RefreshCw,
   Sparkles,
   Users,
@@ -21,6 +23,7 @@ import { APPLIANCE_OPTIONS } from '@/constants/kitchenOptions';
 import { Palette } from '@/constants/theme';
 import { useMealPlanStore } from '@/store/useMealPlanStore';
 import { useOnboardingStore } from '@/store/useOnboardingStore';
+import { useSubscriptionStore } from '@/store/useSubscriptionStore';
 import { MealSlotType } from '@/types/mealPlan';
 
 const SLOTS: { slot: MealSlotType; label: string }[] = [
@@ -35,6 +38,7 @@ const APPLIANCE_LABELS = new Map(APPLIANCE_OPTIONS.map((a) => [a.id, a.label]));
 export default function MealsScreen() {
   const router = useRouter();
   const mode = useOnboardingStore((s) => s.mode);
+  const isPro = useSubscriptionStore((s) => s.isPro);
   const activePlan = useMealPlanStore((s) => s.activePlan);
   const isGenerating = useMealPlanStore((s) => s.isGenerating);
   const generatePlan = useMealPlanStore((s) => s.generatePlan);
@@ -93,18 +97,44 @@ export default function MealsScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerClassName="gap-2 py-1">
-            {activePlan.days.map((day, idx) => (
-              <TapChip
-                key={day.dayIndex}
-                label={`D${idx + 1} · ${day.dayLabel.slice(0, 3)}`}
-                selected={selectedDayIndex === idx}
-                tone={day.isNoNonVegDay ? 'sage' : 'turmeric'}
-                onPress={() => setSelectedDayIndex(idx)}
-              />
-            ))}
+            {activePlan.days.map((day, idx) => {
+              const locked = idx > 0 && !isPro;
+              return (
+                <TapChip
+                  key={day.dayIndex}
+                  label={
+                    locked
+                      ? `🔒 D${idx + 1} · ${day.dayLabel.slice(0, 3)}`
+                      : `D${idx + 1} · ${day.dayLabel.slice(0, 3)}`
+                  }
+                  selected={selectedDayIndex === idx}
+                  tone={day.isNoNonVegDay ? 'sage' : 'turmeric'}
+                  onPress={() => setSelectedDayIndex(idx)}
+                />
+              );
+            })}
           </ScrollView>
 
-          {selectedDay && (
+          {selectedDayIndex > 0 && !isPro ? (
+            <BentoCard
+              tone="turmeric"
+              elevated
+              title={`Day ${selectedDayIndex + 1} (${selectedDay?.dayLabel ?? ''}) is locked`}
+              subtitle="Day 1 is always free. Unlock Days 2–7 and monthly planning with Pro."
+              rightSlot={<Lock size={20} color={Palette.text} />}>
+              <Text className="mb-4 text-sm leading-5 text-ink-muted">
+                Start your 3-day free trial (then ₹99/month) to unlock your full weekly
+                menu, unlimited meal swaps, and smart Kirana grocery deductions.
+              </Text>
+              <CuteButton
+                label="Unlock Full Week (Free Trial)"
+                variant="primary"
+                fullWidth
+                leftIcon={<Crown size={16} color={Palette.white} />}
+                onPress={() => router.push('/paywall')}
+              />
+            </BentoCard>
+          ) : selectedDay ? (
             <View className="gap-3">
               <View className="flex-row items-center justify-between px-1">
                 <Text className="text-base font-extrabold text-ink">
@@ -223,7 +253,7 @@ export default function MealsScreen() {
                 );
               })}
             </View>
-          )}
+          ) : null}
         </>
       )}
     </ScreenContainer>
