@@ -1,30 +1,52 @@
 import '@/global.css';
 
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Palette } from '@/constants/theme';
+import { useOnboardingStore } from '@/store/useOnboardingStore';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const router = useRouter();
+  const segments = useSegments();
+  const hasHydrated = useOnboardingStore((s) => s.hasHydrated);
+  const hasCompletedOnboarding = useOnboardingStore((s) => s.hasCompletedOnboarding);
+
   useEffect(() => {
+    if (!hasHydrated) return;
     void SplashScreen.hideAsync();
-  }, []);
+
+    const inOnboarding = segments[0] === 'onboarding';
+    if (!hasCompletedOnboarding && !inOnboarding) {
+      router.replace('/onboarding');
+    } else if (hasCompletedOnboarding && inOnboarding) {
+      router.replace('/(tabs)');
+    }
+  }, [hasHydrated, hasCompletedOnboarding, segments, router]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: Palette.background }}>
       <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: Palette.background },
-        }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
+      {!hasHydrated ? (
+        <View className="flex-1 items-center justify-center bg-cream">
+          <ActivityIndicator size="large" color={Palette.primary} />
+        </View>
+      ) : (
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: Palette.background },
+          }}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+        </Stack>
+      )}
     </GestureHandlerRootView>
   );
 }
